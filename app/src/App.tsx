@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Briefing } from "./components/Briefing";
 import { ConsequenceReport } from "./components/ConsequenceReport";
 import { Debrief } from "./components/Debrief";
@@ -28,8 +28,23 @@ export default function App() {
     }
   }, [screen, state]);
 
+  const firstScreen = useRef(true);
+
   useEffect(() => {
     window.scrollTo(0, 0);
+    // A screen change replaces the whole view. Without this, keyboard and
+    // screen reader users keep their place on a control that no longer
+    // exists. Move focus to the new screen heading instead, but never on
+    // first load, where the browser should keep its natural starting point.
+    if (firstScreen.current) {
+      firstScreen.current = false;
+      return;
+    }
+    const heading = document.querySelector<HTMLElement>("#main h1");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
   }, [screen]);
 
   function startMission() {

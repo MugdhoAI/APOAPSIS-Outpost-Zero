@@ -96,6 +96,13 @@ a:hover {
   transition: top 120ms ease;
 }
 
+/* Headings receive programmatic focus on screen change so keyboard and
+   screen reader users land at the top of the new view. They are not
+   interactive, so they should not draw a focus ring. */
+h1[tabindex="-1"]:focus {
+  outline: none;
+}
+
 .skip-link:focus-visible {
   top: var(--space-4);
 }
