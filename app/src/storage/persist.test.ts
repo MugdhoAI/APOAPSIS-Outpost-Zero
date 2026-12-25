@@ -64,4 +64,25 @@ describe("parseSavedMission", () => {
     expect(parseSavedMission("[1,2,3]")).toBeNull();
     expect(parseSavedMission(savedPayload("not an object"))).toBeNull();
   });
+
+  it("rejects a history with duplicate or out of order cycles", () => {
+    const start = createInitialState();
+    const first = resolveCycle(start, "solar");
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+    const second = resolveCycle(first.state, "shelter");
+    expect(second.ok).toBe(true);
+    if (!second.ok) return;
+
+    const [one, two] = second.state.history;
+    const duplicated = { ...second.state, history: [one, one] };
+    const shuffled = { ...second.state, history: [two, one] };
+    const skipped = { ...second.state, history: [one, { ...two, cycle: 3 }] };
+
+    expect(parseSavedMission(savedPayload(duplicated))).toBeNull();
+    expect(parseSavedMission(savedPayload(shuffled))).toBeNull();
+    expect(parseSavedMission(savedPayload(skipped))).toBeNull();
+    // The untouched save still restores.
+    expect(parseSavedMission(savedPayload(second.state))?.cycle).toBe(3);
+  });
 });
