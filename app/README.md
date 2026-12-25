@@ -10,7 +10,7 @@ For the project story, NASA sources, and limitations, read the repository `READM
 ```bash
 npm ci          # install from the lockfile
 npm run dev     # dev server on http://localhost:5173
-npm test        # vitest: engine and persistence tests
+npm test        # vitest: engine, persistence, and source registry tests
 npm run typecheck
 npm run build   # tsc --noEmit then vite build into dist/
 npm run preview # serve the production bundle locally
@@ -53,8 +53,9 @@ Turn order is fixed and visible in the interface:
 ### Changing balance
 
 All numbers live in `constants.ts` and `content.ts`. If you change a value, update the
-expected totals in `src/game/engine.test.ts` in the same commit and record the reason with
-playtest evidence in `../DECISIONS.md`. `GAMEPLAY_SPEC.md` is the current authority.
+expected totals in `src/game/engine.test.ts` in the same commit and record the reason,
+with playtest evidence, in the pull request description. See `../CONTRIBUTING.md` for
+the balance rules.
 
 ### Adding an action or an event
 
@@ -80,13 +81,18 @@ the desktop layout at 1280 px.
 
 ## Deployment
 
-The bundle is static and uses relative asset paths (`base: "./"`), so it works at a domain
-root or in a subfolder.
+The live demo is at https://apoapsis-outpost-zero.vercel.app/. The bundle is static and
+uses relative asset paths (`base: "./"`), so it works at a domain root or in a subfolder
+on any static host. There is no deploy workflow or host config file in this repository,
+so configure the host with these settings:
 
-- GitHub Pages: `.github/workflows/deploy-pages.yml` builds, tests, and publishes `app/dist`
-  on every push to `main`. Enable Pages with source "GitHub Actions" in the repository
-  settings.
-- Netlify: `../netlify.toml` sets base `app`, publish `dist`, and Node 22.
-- Any other static host: run `npm run build` and upload the contents of `dist/`.
+- Root directory: `app`
+- Build command: `npm run build`
+- Output directory: `dist`
+- Node.js version: 22
 
-Check the published URL in a private window before submitting it anywhere.
+The same settings work on Vercel and Netlify. For any other static host, run
+`npm run build` and upload the contents of `dist/`. The default branch is `master`.
+
+Check the published URL in a private window before submitting it anywhere, and confirm
+the page still loads with JavaScript disabled far enough to show the fallback message.
