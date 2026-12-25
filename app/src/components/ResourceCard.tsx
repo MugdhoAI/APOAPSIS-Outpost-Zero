@@ -26,8 +26,12 @@ export function ResourceCard({ resource, value }: ResourceCardProps) {
       <p className="resource-value">{value}</p>
       <div
         className="meter"
-        role="img"
-        aria-label={`${meta.name}: ${value} of 100 ${meta.unit}`}
+        role="meter"
+        aria-label={meta.name}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percentage}
+        aria-valuetext={`${value} of 100 ${meta.unit}, ${STATUS_TEXT[status].toLowerCase()}`}
       >
         <span className="meter-fill" style={{ width: `${percentage}%` }} />
       </div>
