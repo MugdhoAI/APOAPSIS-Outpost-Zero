@@ -64,6 +64,10 @@ function parseHistory(value: unknown): DecisionRecord[] | null {
   for (const entry of value) {
     const record = parseRecord(entry);
     if (!record) return null;
+    // One record per completed cycle, in order. A duplicate or shuffled
+    // cycle means the save was tampered with or written by a broken build,
+    // and restoring it would show a debrief that never happened.
+    if (record.cycle !== records.length + 1) return null;
     records.push(record);
   }
   return records;
